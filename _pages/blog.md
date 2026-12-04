@@ -1,7 +1,7 @@
 ---
 layout: default
 permalink: /blog/
-title: posts & gallery
+title: "News & Posts"
 nav: true
 nav_order: 5
 pagination:
