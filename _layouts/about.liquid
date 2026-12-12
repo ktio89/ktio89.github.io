@@ -17,6 +17,62 @@ layout: default
   html[data-theme="dark"] .post .clearfix code {
     background-color: #3a3a3c;
   }
+
+  .compact-section-items > :is(p, div):not(:last-child) {
+    margin-bottom: 0.7rem;
+  }
+
+  .post .academic-experience-heading {
+    margin-bottom: 0.78125rem;
+  }
+
+  .profile-photo {
+    position: relative;
+  }
+
+  .profile-photo-caption {
+    margin: 0.4rem 0 1rem;
+    color: var(--global-text-color);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  .profile-photo-image {
+    width: 100%;
+    aspect-ratio: 2.2 / 3;
+    object-fit: cover;
+  }
+
+  .profile-photo-switch {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .profile-photo-switch:focus-visible {
+    outline: 2px solid var(--global-theme-color);
+    outline-offset: 3px;
+  }
+
+  .profile-photo-switch-icon {
+    position: absolute;
+    right: 0.5rem;
+    top: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 1.575rem;
+    height: 1.575rem;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1;
+  }
 </style>
 <div class="post">
   <header class="post-header">
@@ -36,18 +92,40 @@ layout: default
       <div class="profile float-{% if page.profile.align == 'left' %}left{% else %}right{% endif %}">
         {% if page.profile.image %}
           {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
+          {% assign profile_image_class = 'profile-photo-image z-depth-1 rounded' %}
           {% if page.profile.image_circular %}
-            {% assign profile_image_class = 'img-fluid z-depth-1 rounded-circle' %}
-          {% else %}
-            {% assign profile_image_class = 'img-fluid z-depth-1
-      rounded' %}
+            {% assign profile_image_class = 'profile-photo-image z-depth-1 rounded-circle' %}
           {% endif %}
-          {% capture sizes %}(min-width: {{site.max_width}}) {{ site.max_width | minus: 30 | times: 0.2}}px, (min-width: 576px)
-      20vw, 70vw"{% endcapture %}
-          {%
-            include figure.liquid loading="eager" path=profile_image_path class=profile_image_class sizes=sizes alt=page.profile.image
-            cache_bust=true
-          %}
+          <div class="profile-photo">
+            <img id="profile-photo-original" class="{{ profile_image_class }}" src="{{ profile_image_path | relative_url | bust_file_cache }}" alt="{{ site.first_name }} at a mountain lookout" loading="eager">
+            {% if page.profile.alternate_image %}
+              {% assign alternate_image_path = page.profile.alternate_image | prepend: 'assets/img/' %}
+              <img id="profile-photo-alternate" class="{{ profile_image_class }}" src="{{ alternate_image_path | relative_url | bust_file_cache }}" alt="Portrait of {{ site.first_name }}" hidden>
+            {% endif %}
+            <button type="button" id="profile-photo-switch" class="profile-photo-switch" aria-controls="profile-photo-original profile-photo-alternate" aria-pressed="false" aria-label="Switch profile photo" title="Switch profile photo" hidden>
+              <span class="profile-photo-switch-icon" aria-hidden="true">⇄</span>
+            </button>
+          </div>
+          <p id="profile-photo-caption" class="profile-photo-caption" aria-live="polite">5th year of PhD.</p>
+          <script>
+            (() => {
+              const button = document.getElementById('profile-photo-switch');
+              const original = document.getElementById('profile-photo-original');
+              const alternate = document.getElementById('profile-photo-alternate');
+              const caption = document.getElementById('profile-photo-caption');
+              if (!alternate) return;
+
+              button.addEventListener('click', () => {
+                const showAlternate = alternate.hidden;
+                original.hidden = showAlternate;
+                alternate.hidden = !showAlternate;
+                caption.textContent = showAlternate ? '1st year of PhD.' : '5th year of PhD.';
+                button.setAttribute('aria-pressed', String(showAlternate));
+              });
+
+              button.hidden = false;
+            })();
+          </script>
         {% endif %}
         {% if page.profile.more_info %}
           <div class="more-info">{{ page.profile.more_info }}</div>
@@ -92,29 +170,46 @@ layout: default
     
     <!-- Experience -->  
     <div class="Academic and Research Experience" style="margin-top: 3rem;">
-      <h3>Academic Experience</h3>
-      <p>
-        <b>Yonsei University</b><sup>&nbsp;2022 - Expected 2027</sup><br>
-        Ph.D. student in Artificial Intelligence<br>
-        <i>Layoff at 25 Fall for Taiwan's mandatory military service.</i>
-      </p>
-      <p>
-        <b>University of California, Irvine</b><sup>&nbsp;2026 FW</sup><br>
-        Visiting scholar at Prof. Daye Nam's BREW lab<br>
-      </p>
-      <p>
-        <b>Yonsei University</b><sup>&nbsp;2018 - 2022</sup><br>
-        B.Sc. in Mechanical Engineering
-      </p>
-      <p>
-        <b>National Taiwan University</b><sup>&nbsp;2016 - 2018 (Voluntarily Ceased)</sup><br>
-        B.Sc. in Mechanical Engineering<br> 
-        <i>Class B05</i>
-      </p>
+      <h3 class="academic-experience-heading">Academic Experience</h3>
+      <div class="academic-experience-entry">
+        <img class="academic-experience-seal" src="{{ '/assets/img/academic-seals/yonsei.png' | relative_url }}" alt="" width="48" height="48" loading="lazy">
+        <p>
+          <b>Yonsei University</b><sup>&nbsp;2022 - <span style="color: var(--global-theme-color);">Expected 2027</span></sup><br>
+          Ph.D. student in Artificial Intelligence
+        </p>
+      </div>
+      <div class="academic-experience-entry">
+        <img class="academic-experience-seal" src="{{ '/assets/img/academic-seals/uc-irvine.png' | relative_url }}" alt="" width="48" height="48" loading="lazy">
+        <p>
+          <b>University of California, Irvine</b><sup>&nbsp;FW 2026</sup><br>
+          Visiting scholar at Prof. Daye Nam's lab
+        </p>
+      </div>
+      <div class="academic-experience-entry">
+        <img class="academic-experience-seal" src="{{ '/assets/img/academic-seals/arizona-state.svg' | relative_url }}" alt="" width="48" height="48" loading="lazy">
+        <p>
+          <b>Arizona State University</b><sup>&nbsp;Feb 2024</sup><br>
+          Short-term exchange program
+        </p>
+      </div>
+      <div class="academic-experience-entry">
+        <img class="academic-experience-seal" src="{{ '/assets/img/academic-seals/yonsei.png' | relative_url }}" alt="" width="48" height="48" loading="lazy">
+        <p>
+          <b>Yonsei University</b><sup>&nbsp;2018 - 2022</sup><br>
+          B.Sc. in Mechanical Engineering
+        </p>
+      </div>
+      <div class="academic-experience-entry">
+        <img class="academic-experience-seal" src="{{ '/assets/img/academic-seals/ntu.png' | relative_url }}" alt="" width="48" height="48" loading="lazy">
+        <p>
+          <b>National Taiwan University</b><sup>&nbsp;2016 - 2018; Voluntarily ceased</sup><br>
+          B.Sc. in Mechanical Engineering (Class B05)
+        </p>
+      </div>
     </div>
 
     <!-- lang -->  
-    <div class="Spoken Languages" style="margin-top: 3rem;">
+    <div class="Spoken Languages compact-section-items" style="margin-top: 3rem;">
       <h3>Spoken Languages</h3>
       <p>
         <b>Native:</b><br>
@@ -135,19 +230,19 @@ layout: default
     </div>
 
     <!-- activity -->  
-    <div class="Academic Service" style="margin-top: 3rem;">
+    <div class="Academic Service compact-section-items" style="margin-top: 3rem;">
       <h3>Activities</h3>
-      <div style="margin-bottom: 1rem;">
+      <div>
         <b>Conference Service:</b>
         <ul style="margin-top: 0.1rem; margin-bottom: 0;">
           <li>Co-chair of ACL 2027 SRW.</li>
           <li>Co-organiser of MuCaRD Challenge, MICCAI 2025.</li>
         </ul>
       </div>
-      <div style="margin-bottom: 1rem;">
+      <div>
         <b>Mentoring:</b>
         <ul style="margin-top: 0.1rem; margin-bottom: 0;">
-          <li>Jiyoon Kim, Hyejun Cha, Jaehoon Kim, Minwoo Oh, Seungju Kim.</li>
+          <li>Jaehoon Kim</li>
           <li>Hyun-Jun Jang (Fall, 2026): Paper accepted to a Korean conference.</li>
           <li>Youmin Sung (Fall, 2026): Paper accepted to a Korean conference (Outstanding Paper).</li>
           <li>Seung Woo Baek (Spring, 2025): Paper accepted to a Korean conference.</li>
@@ -163,13 +258,13 @@ layout: default
     </div>
 
     <!-- travel -->  
-    <div class="Conference Attendance" style="margin-top: 3rem;">
+    <div class="Conference Attendance compact-section-items" style="margin-top: 3rem;">
       <h3>Conference Attendance</h3>
       <p>
-        <b>Upcoming:</b>&nbsp; Neurips 2027 (Australia)<br>
+        <b>Upcoming:</b>&nbsp; N/A<br>
       </p>
       <p>
-        <b>Past:</b>&nbsp;ICML 2026 (Korea), NAACL 2025 (USA), ACL 2024 (Thailand), EMNLP 2023 (Singapore), IEEE ISBI 2023 (Colombia), Coling 2022 (Korea)<br>
+        <b>Past:</b>&nbsp;Neurips 2026 (Australia), ICML 2026 (Korea), NAACL 2025 (USA), ACL 2024 (Thailand), EMNLP 2023 (Singapore), IEEE ISBI 2023 (Colombia), Coling 2022 (Korea)<br>
       </p>
     </div>
 
