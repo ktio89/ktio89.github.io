@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "assets/**"
+      - "bin/update_visitor_stats.py"
       - "**.bib"
       - "**.html"
       - "**.js"
@@ -57,6 +58,8 @@ on:
       - "!FAQ.md"
       - "!INSTALL.md"
       - "!README.md"
+  schedule:
+    - cron: "17 */4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -90,6 +93,11 @@ jobs:
         run: |
           npm install -g purgecss
           purgecss -c purgecss.config.js
+      - name: Generate public visitor statistics
+        if: github.event_name != 'pull_request'
+        env:
+          GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
+        run: python3 bin/update_visitor_stats.py _site/assets/data/visitor-stats.json
       - name: Deploy 🚀
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4
