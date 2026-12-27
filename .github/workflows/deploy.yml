@@ -105,10 +105,17 @@ jobs:
           value: ${{ github.repository }}
       - name: Install notebook converter
         run: python -m pip install -r requirements.txt
+      - name: Restore Jekyll build cache
+        uses: actions/cache@v4
+        with:
+          path: .jekyll-cache
+          key: jekyll-${{ runner.os }}-${{ runner.arch }}-ruby32-node24-${{ hashFiles('Gemfile.lock', '_config.yml', '_plugins/cache-minified-javascript.rb') }}-${{ github.sha }}
+          restore-keys: |
+            jekyll-${{ runner.os }}-${{ runner.arch }}-ruby32-node24-${{ hashFiles('Gemfile.lock', '_config.yml', '_plugins/cache-minified-javascript.rb') }}-
       - name: Build site 🔧
         env:
           JEKYLL_ENV: production
-        run: bundle exec jekyll build
+        run: bundle exec jekyll build --profile
       - name: Purge unused CSS 🧹
         run: npm exec --yes --prefer-offline --package="purgecss@${PURGECSS_VERSION}" -- purgecss -c purgecss.config.js
       - name: Generate public visitor statistics
