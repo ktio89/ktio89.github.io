@@ -24,5 +24,5 @@ Hello. I am Kai, from Taiwan. I am a Ph.D. candidate in AI advised by prof. Jiny
 - Things that involve dialogue[<sup>2</sup>](https://openreview.net/pdf?id=uIfGGgWT6l)<sup>,</sup>[<sup>3</sup>](https://arxiv.org/abs/2406.10996)
 - Things that involve societal contributions (e.g., healthcare; AI Safety)[<sup>4</sup>](https://arxiv.org/abs/2312.07399)<sup>,</sup>[<sup>5</sup>](https://arxiv.org/abs/2605.22505)<sup>,</sup>[<sup>6</sup>](https://arxiv.org/pdf/2612.30989)
 
-<code id="typewriter-text" data-text="🎉 I will serve as the SRW chair at ACL 27 in Kyoto! Also, I'm open to postdoc and visiting positions in Japan/USA/Canada/Europe. Please reach out if you'd like to discuss potential collaborations :)"></code>
+<code id="typewriter-text" data-text="🎉 I will serve as the SRW chair at ACL 27 in Kyoto! 🚨 Also, I'm open to postdoc and visiting positions in Japan/USA/Canada/EU. Please reach out if you'd like to discuss potential collaborations :)"></code>
 <script src="{{ '/assets/js/typewriter.js' | relative_url | bust_file_cache }}"></script>
